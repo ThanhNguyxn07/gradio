@@ -172,6 +172,8 @@ class Queue:
     def _get_df(records):
         import pandas as pd
 
+        if int(pd.__version__.split(".")[0]) >= 3:
+            return pd.DataFrame(records).fillna(value=np.nan).infer_objects()
         try:
             with pd.option_context("future.no_silent_downcasting", True):
                 return (

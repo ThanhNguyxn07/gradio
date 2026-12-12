@@ -2,6 +2,7 @@ import asyncio
 import json
 import sys
 import time
+import warnings
 from unittest.mock import patch
 
 import gradio_client as grc
@@ -420,6 +421,16 @@ def test_analytics_summary(monkeypatch):
         event_analytics = tc.get("/monitoring/summary").json()
         assert "predict" in event_analytics["functions"]
         assert event_analytics["functions"]["predict"]["total_requests"] == 4
+
+
+def test_analytics_dataframe_does_not_warn():
+    records = [
+        {"function": "predict", "status": "success", "process_time": 0.1},
+        {"function": "predict", "status": "failed", "process_time": None},
+    ]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        gr.queueing.Queue._get_df(records)
 
 
 class TestQueueDoesNotAccumulate:
